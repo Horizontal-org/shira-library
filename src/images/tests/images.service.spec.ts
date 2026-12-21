@@ -26,6 +26,7 @@ describe("ImagesService", () => {
 
   const mockMinio = {
     putObject: jest.fn(),
+    traceOn: jest.fn(),
     presignedUrl: jest.fn(),
     bucketExists: jest.fn(),
     listObjectsV2: jest.fn(),

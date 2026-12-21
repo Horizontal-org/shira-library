@@ -114,6 +114,7 @@ export class ImagesService {
 
   private async storeNewImage(file: Express.Multer.File, hash: string, ext: string) {
     const relativePath = this.buildRelativePath(hash, ext);
+    this.minioService.traceOn(process.stdout)
     await this.minioService.putObject(this.bucketName, relativePath, file.buffer, file.size);
 
     const [result] = await this.db.insert(images).values({
