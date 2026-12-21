@@ -32,6 +32,7 @@ import pretty from "pino-pretty";
         stream: process.env.NODE_ENV !== "production"
           ? pretty()
           : undefined,
+        redact: ["req.headers.authorization", "req.headers.cookie"],
       },
     }),
     ConsoleModule,
