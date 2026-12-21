@@ -34,6 +34,7 @@ export class ImagesService {
       const type = await this.validateFile(file);
 
       const hash = createHash("sha256").update(file.buffer).digest("hex");
+      console.log("VALIDATE TYPE:", type)
       console.log("IMAGE HASH:", hash)
       const [existing] = await this.db.select().from(images).where(eq(images.hash, hash));
       const image = existing ?? await this.storeNewImage(file, hash, type.ext);
@@ -119,16 +120,24 @@ export class ImagesService {
   }
 
   private async storeNewImage(file: Express.Multer.File, hash: string, ext: string) {
-    const relativePath = this.buildRelativePath(hash, ext);
-    await this.minioService.putObject(this.bucketName, relativePath, file.buffer, file.size);
+    try {
+      const relativePath = this.buildRelativePath(hash, ext);
+      console.log('storeNewImage variables:', this.bucketName, relativePath, file.size)
+      await this.minioService.putObject(this.bucketName, relativePath, file.buffer, file.size);
 
-    const [result] = await this.db.insert(images).values({
-      hash,
-      relativePath,
-      name: file.originalname,
-    });
+      console.log('after minio service')
+      const [result] = await this.db.insert(images).values({
+        hash,
+        relativePath,
+        name: file.originalname,
+      });
 
-    return { id: result.insertId, relativePath };
+      console.log('after db insert')
+      return { id: result.insertId, relativePath };
+    } catch (e) {
+      console.log("storeNewImage ~ e:", e)
+    }
+
   }
 
   private async validateFile(file: Express.Multer.File): Promise<{ mime: string; ext: string }> {
