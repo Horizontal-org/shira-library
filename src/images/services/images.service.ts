@@ -30,13 +30,19 @@ export class ImagesService {
   }
 
   async upload(file: Express.Multer.File) {
-    const type = await this.validateFile(file);
+    try {
+      const type = await this.validateFile(file);
 
-    const hash = createHash("sha256").update(file.buffer).digest("hex");
-    const [existing] = await this.db.select().from(images).where(eq(images.hash, hash));
-    const image = existing ?? await this.storeNewImage(file, hash, type.ext);
+      const hash = createHash("sha256").update(file.buffer).digest("hex");
+      console.log("IMAGE HASH:", hash)
+      const [existing] = await this.db.select().from(images).where(eq(images.hash, hash));
+      const image = existing ?? await this.storeNewImage(file, hash, type.ext);
 
-    return { id: image.id, relativePath: image.relativePath };
+      return { id: image.id, relativePath: image.relativePath };
+    } catch (e) {
+      console.log('VIEJA ESCUELA')
+      console.log("🚀 ~ ImagesService ~ upload ~ e:", e)
+    }
   }
 
   async linkToQuestion(ids: number[], questionId: number): Promise<void> {
