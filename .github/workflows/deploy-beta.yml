@@ -7,7 +7,7 @@ on:
     types:
     - "completed"
     branches:
-    - "development"
+    # - "development"
 jobs:
   deploy:
     name: "Deploy beta"
